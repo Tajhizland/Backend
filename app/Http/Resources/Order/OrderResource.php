@@ -7,7 +7,7 @@ use App\Http\Resources\Gateway\GatewayResource;
 use App\Http\Resources\OrderInfo\OrderInfoResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Morilog\Jalali\Jalalian;
+use App\Support\TehranDate;
 use App\Http\Resources\OrderItem\OrderItemResource;
 
 /** @mixin \App\Models\Order */
@@ -27,16 +27,16 @@ class OrderResource extends JsonResource
             'status' => $this->status,
             'payment_method' => $this->payment_method,
             'delivery_method' => $this->delivery_method,
-            'order_date' => Jalalian::fromDateTime($this->order_date)->format('Y/m/d  H:i:s'),
-            'delivery_date' => Jalalian::fromDateTime($this->delivery_date)->format('Y/m/d'),
+            'order_date' => TehranDate::format($this->order_date),
+            'delivery_date' => TehranDate::format($this->delivery_date, 'Y/m/d'),
             'tracking_number' => $this->tracking_number,
             'orderItems' => OrderItemResource::collection($this->whenLoaded('orderItems')),
             'orderInfo' => new OrderInfoResource($this->whenLoaded('orderInfo')),
             'delivery' => new DeliveryResource($this->whenLoaded('delivery')),
             'payment' => new GatewayResource($this->whenLoaded('payment')),
 
-            'created_at' => Jalalian::fromDateTime($this->created_at->timezone(config('app.timezone')))->format('Y/m/d H:i:s'),
-            'updated_at' => Jalalian::fromDateTime($this->updated_at)->format('Y/m/d H:i:s'),
+            'created_at' => TehranDate::format($this->created_at),
+            'updated_at' => TehranDate::format($this->updated_at),
         ];
     }
 }

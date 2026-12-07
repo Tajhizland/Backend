@@ -89,7 +89,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             ->paid()
             ->get()
             ->groupBy(function ($order) {
-                return Jalalian::fromDateTime($order->order_date)->format('Y/m/d');
+                return \App\Support\TehranDate::format($order->order_date, 'Y/m/d');
             })
             ->mapWithKeys(function ($orders, $date) {
                 return [$date => $orders->sum('total_price')];
@@ -131,7 +131,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             ->paid()
             ->get()
             ->groupBy(function ($order) {
-                return Jalalian::fromDateTime($order->order_date)->format('Y/m/d');
+                return \App\Support\TehranDate::format($order->order_date, 'Y/m/d');
             })
             ->mapWithKeys(function ($orders, $date) {
                 return [$date => $orders->count()];

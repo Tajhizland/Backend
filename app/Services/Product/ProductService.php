@@ -6,6 +6,7 @@ use App\DTOs\Product\ProductGroupDigipayDto;
 use App\DTOs\Product\ProductGroupPercentDto;
 use App\DTOs\Product\ProductGroupPriceDto;
 use App\DTOs\Product\ProductGroupSnappayDto;
+use App\DTOs\Product\ProductGroupTorobpayDto;
 use App\DTOs\Product\ProductGroupStatusDto;
 use App\DTOs\Product\ProductGroupStockDto;
 use App\DTOs\Product\ProductSearchListDto;
@@ -358,11 +359,32 @@ readonly class ProductService implements ProductServiceInterface
         }
         return true;
     }
+
+    public function groupChangeTorobpay(ProductGroupTorobpayDto $dto): mixed
+    {
+        $ids = $dto->ids; $torobpay = $dto->torobpay;
+        foreach ($ids as $id) {
+            $product = $this->productRepository->findOrFail($id);
+            $product->allow_torobpay = $torobpay;
+            $product->save();
+        }
+        return true;
+    }
     public function groupChangeSnappayPercent(ProductGroupPercentDto $dto): mixed
     {
         foreach ($dto->ids as $id) {
             $product = $this->productRepository->findOrFail($id);
             $product->snappay_extra_price = $dto->percent;
+            $product->save();
+        }
+        return true;
+    }
+
+    public function groupChangeTorobpayPercent(ProductGroupPercentDto $dto): mixed
+    {
+        foreach ($dto->ids as $id) {
+            $product = $this->productRepository->findOrFail($id);
+            $product->torobpay_extra_price = $dto->percent;
             $product->save();
         }
         return true;

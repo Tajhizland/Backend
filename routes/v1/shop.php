@@ -111,6 +111,8 @@ Route::prefix("delivery")->controller(\App\Http\Controllers\V1\Shop\DeliveryCont
 });
 
 Route::prefix("payment")->group(function () {
+    Route::post('torobpay', [\App\Http\Controllers\V1\Shop\TorobPayController::class, 'callback']);
+    Route::post('torobpay/eligible', [\App\Http\Controllers\V1\Shop\TorobPayController::class, 'eligible'])->middleware('auth:sanctum');
     Route::post('/', [\App\Http\Controllers\V1\Shop\PaymentController::class, "requestPayment"])->middleware("auth:sanctum");
     Route::get('verify', [\App\Http\Controllers\V1\Shop\PaymentController::class, "verifyPayment"]);
     Route::post('digipay', [\App\Http\Controllers\V1\Shop\PaymentController::class, "verifyDigipay"]);

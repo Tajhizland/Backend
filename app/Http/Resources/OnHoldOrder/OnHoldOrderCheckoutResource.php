@@ -4,7 +4,7 @@ namespace App\Http\Resources\OnHoldOrder;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Morilog\Jalali\Jalalian;
+use App\Support\TehranDate;
 
 /**
  * داده‌ی موردنیاز صفحه‌ی چک‌اوتِ یک سفارش معلقِ تاییدشده.
@@ -20,7 +20,7 @@ class OnHoldOrderCheckoutResource extends JsonResource
             'order_id' => $this->order_id,
             'status' => $this->status,
             'expire_date_time' => $this->expire_date,
-            'expire_date' => Jalalian::fromDateTime($this->expire_date)->format('Y/m/d H:i:s'),
+            'expire_date' => TehranDate::format($this->expire_date),
             'order' => [
                 'id' => $this->order->id,
                 'status' => $this->order->status,

@@ -76,7 +76,9 @@ class ProductResource extends JsonResource
             'use_packet' => $this->use_packet,
             'allow_digipay' => $this->allow_digipay,
             'allow_snappay' => $this->allow_snappay,
+            'allow_torobpay' => $this->allow_torobpay,
             'snappay_extra_price' => $this->snappay_extra_price,
+            'torobpay_extra_price' => $this->torobpay_extra_price,
             'created_at' => Jalalian::fromDateTime($this->created_at)->format('Y/m/d H:i:s'),
             'updated_at' => Jalalian::fromDateTime($this->updated_at)->format('Y/m/d H:i:s'),
         ];

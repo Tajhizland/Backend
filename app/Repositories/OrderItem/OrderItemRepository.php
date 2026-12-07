@@ -13,7 +13,7 @@ class OrderItemRepository extends BaseRepository implements OrderItemRepositoryI
         parent::__construct($model);
     }
 
-    public function createOrderItem($order_id, $product_id, $product_color_id, $count, $price, $discount, $final_price ,$guarantyId ,$guarantyPrice, $snappayFee = 0)
+    public function createOrderItem($order_id, $product_id, $product_color_id, $count, $price, $discount, $final_price ,$guarantyId ,$guarantyPrice, $snappayFee = 0, $torobpayFee = 0)
     {
         $this->create([
             "order_id" => $order_id,
@@ -25,6 +25,7 @@ class OrderItemRepository extends BaseRepository implements OrderItemRepositoryI
             "guaranty_id" => $guarantyId,
             "guaranty_price" => $guarantyPrice,
             "snappay_fee" => $snappayFee,
+            "torobpay_fee" => $torobpayFee,
             "final_price" => $final_price
         ]);
     }

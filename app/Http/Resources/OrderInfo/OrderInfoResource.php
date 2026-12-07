@@ -6,7 +6,7 @@ use App\Http\Resources\City\CityResource;
 use App\Http\Resources\Province\ProvinceResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Morilog\Jalali\Jalalian;
+use App\Support\TehranDate;
 
 /** @mixin \App\Models\OrderInfo */
 class OrderInfoResource extends JsonResource
@@ -24,8 +24,8 @@ class OrderInfoResource extends JsonResource
             'last_name' => $this->last_name,
             'national_code' => $this->national_code,
             'zip_code' => $this->zip_code,
-            'created_at' => Jalalian::fromDateTime($this->created_at)->format('Y/m/d H:i:s'),
-            'updated_at' => Jalalian::fromDateTime($this->updated_at)->format('Y/m/d H:i:s'),
+            'created_at' => TehranDate::format($this->created_at),
+            'updated_at' => TehranDate::format($this->updated_at),
 
             'city'=>new CityResource($this->whenLoaded("city")),
             'province'=>new ProvinceResource($this->whenLoaded("province")),

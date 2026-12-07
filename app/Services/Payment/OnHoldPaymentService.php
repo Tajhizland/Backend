@@ -54,6 +54,7 @@ readonly class OnHoldPaymentService
         private OrderPaymentFinalizerInterface $orderPaymentFinalizer,
         private PaymentGatewayRouter           $gatewayRouter,
         private CouponCalculator               $couponCalculator,
+        private \App\Services\TorobPay\TorobPayService $torobPayService,
     )
     {
     }
@@ -119,12 +120,15 @@ readonly class OnHoldPaymentService
         $address = $this->activeAddress($userId);
 
         $gatewayEnum = PaymentGateway::normalize($gateway);
+        $isTorobpay = $gatewayEnum === PaymentGateway::TorobPay;
+        if ($isTorobpay) $this->torobPayService->assertAllowed($orderItems);
+        $isInstallment = in_array($gatewayEnum, [PaymentGateway::SnappPay, PaymentGateway::TorobPay], true);
         // دیجی‌پی و اسنپ‌پی با کیف پول ترکیب نمی‌شوند
         if ($gatewayEnum?->isCreditProvider()) {
             $useWallet = false;
         }
 
-        $prices = $this->frozenItemsPrice($orderItems, $gatewayEnum === PaymentGateway::SnappPay);
+        $prices = $this->frozenItemsPrice($orderItems, $isInstallment, $isTorobpay);
         $totalItemsPrice = $prices["totalItemPrice"];
         $shippingPrice = $this->resolveShippingPrice($orderItems, $address, $prices["baseItemPrice"], $shippingMethod);
 
@@ -139,7 +143,7 @@ readonly class OnHoldPaymentService
         $finalPrice = max(0, (int)round($totalItemsPrice + $shippingPrice - $coupon->off));
         $finalExtraPrice = max(0, (int)round($prices["extraPrice"] + $shippingPrice - $coupon->extraOff));
         $off = (int)round($coupon->off);
-        if ($gatewayEnum === PaymentGateway::SnappPay) {
+        if ($isInstallment) {
             $off = min($totalItemsPrice + $shippingPrice, $off);
             $finalPrice = $totalItemsPrice + $shippingPrice - $off;
         }
@@ -147,12 +151,13 @@ readonly class OnHoldPaymentService
         // Replace the previous fee, so retrying or switching gateways never compounds it.
         foreach ($orderItems as $item) {
             // Always start from frozen fields: retries must not compound fees or lose the cash discount.
-            $basePrice = $item->price - ($gatewayEnum === PaymentGateway::SnappPay ? 0 : $item->discount) + $item->guaranty_price;
-            $fee = $gatewayEnum === PaymentGateway::SnappPay
-                ? SnappPayPrice::fee($basePrice, $item->product?->snappay_extra_price ?? 0)
+            $basePrice = $item->price - ($isInstallment ? 0 : $item->discount) + $item->guaranty_price;
+            $fee = $isInstallment
+                ? SnappPayPrice::fee($basePrice, $item->product?->{$isTorobpay ? 'torobpay_extra_price' : 'snappay_extra_price'} ?? 0)
                 : 0;
             $item->final_price = $basePrice + $fee;
-            $item->snappay_fee = $fee;
+            $item->snappay_fee = $isTorobpay ? 0 : $fee;
+            $item->torobpay_fee = $isTorobpay ? $fee : 0;
             $item->save();
         }
 
@@ -298,7 +303,7 @@ readonly class OnHoldPaymentService
      * - totalItemPrice : مبلغ عادی (final_price هر واحد شامل تخفیف و قیمت گارانتی است)
      * - extraPrice     : مبلغ دیجی‌پی؛ تخفیف محصول اعمال نمی‌شود و درصد کارمزد اضافه می‌گردد
      */
-    private function frozenItemsPrice($orderItems, bool $isSnappay = false): array
+    private function frozenItemsPrice($orderItems, bool $isSnappay = false, bool $isTorobpay = false): array
     {
         $totalItemPrice = 0;
         $baseItemPrice = 0;
@@ -307,7 +312,7 @@ readonly class OnHoldPaymentService
             $cashPrice = $item->price - $item->discount + $item->guaranty_price;
             $basePrice = $isSnappay ? $item->price + $item->guaranty_price : $cashPrice;
             $baseItemPrice += $cashPrice * $item->count;
-            $fee = $isSnappay ? SnappPayPrice::fee($basePrice, $item->product?->snappay_extra_price ?? 0) : 0;
+            $fee = $isSnappay ? SnappPayPrice::fee($basePrice, $item->product?->{$isTorobpay ? 'torobpay_extra_price' : 'snappay_extra_price'} ?? 0) : 0;
             $totalItemPrice += ($basePrice + $fee) * $item->count;
 
             $withoutDiscount = ($item->price + $item->guaranty_price) * $item->count;

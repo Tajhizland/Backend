@@ -12,8 +12,8 @@ class OnHoldOrderCheckoutPaymentRequest extends FormRequest
             "wallet" => "nullable|boolean",
             "shippingMethod" => "required|exists:deliveries,id",
             "code" => "nullable|string",
-            // ۱ درگاه بانکی، ۳ دیجی‌پی، ۴ اسنپ‌پی
-            "gateway" => "nullable|in:1,3,4",
+            // ۱ درگاه بانکی، ۳ دیجی‌پی، ۴ اسنپ‌پی، ۵ ترب‌پی
+            "gateway" => "nullable|in:1,3,4,5",
         ];
     }
 

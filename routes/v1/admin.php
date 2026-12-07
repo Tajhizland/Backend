@@ -58,8 +58,10 @@ Route::group(["middleware" => ["auth:sanctum", \App\Http\Middleware\InvalidateSh
         Route::patch("group-change-status", "groupChangeStatus");
         Route::patch("group-change-digipay", "groupChangeDigipay");
         Route::patch("group-change-snappay", "groupChangeSnappay");
+        Route::patch("group-change-torobpay", "groupChangeTorobpay");
         Route::patch("group-change-percent", "groupChangePercent");
         Route::patch("group-change-snappay-percent", "groupChangeSnappayPercent");
+        Route::patch("group-change-torobpay-percent", "groupChangeTorobpayPercent");
 
         Route::post("/", "store");
         Route::get("{id}", "show");
@@ -176,6 +178,7 @@ Route::group(["middleware" => ["auth:sanctum", \App\Http\Middleware\InvalidateSh
             Route::get("dataTable", "dataTable");
             Route::post("digipay-calc", "digipayCalc");
             Route::post("snappay-calc", "snappayCalc");
+            Route::post("torobpay-calc", "torobpayCalc");
             Route::post("zibal-calc", "zibalCalc");
             Route::patch("item/{id}", "updateItem");
             Route::delete("item/{id}", "deleteItem");

@@ -63,6 +63,13 @@ class OrderController extends Controller
         )]);
     }
 
+    public function torobpayCalc(DigipayCalcRequest $request)
+    {
+        return $this->dataResponse(['value' => $this->orderService->gatewayCalc(
+            \App\Enums\PaymentGateway::TorobPay->value, new DigipayCalcDto(...$request->validated())
+        )]);
+    }
+
     public function zibalCalc(DigipayCalcRequest $request)
     {
         return $this->dataResponse(['value' => $this->orderService->gatewayCalc(

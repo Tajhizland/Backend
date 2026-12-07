@@ -14,6 +14,7 @@ enum PaymentGateway: int
     case Wallet = 2;
     case DigiPay = 3;
     case SnappPay = 4;
+    case TorobPay = 5;
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum PaymentGateway: int
             self::Wallet => 'کیف پول',
             self::DigiPay => 'دیجی‌پی',
             self::SnappPay => 'اسنپ‌پی',
+            self::TorobPay => 'ترب‌پی',
         };
     }
 
@@ -30,7 +32,7 @@ enum PaymentGateway: int
      */
     public function isCreditProvider(): bool
     {
-        return $this === self::DigiPay || $this === self::SnappPay;
+        return $this === self::DigiPay || $this === self::SnappPay || $this === self::TorobPay;
     }
 
     /**

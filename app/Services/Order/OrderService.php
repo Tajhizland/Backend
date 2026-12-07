@@ -20,6 +20,7 @@ readonly class OrderService implements OrderServiceInterface
         private OrderRepositoryInterface     $orderRepository,
         private OrderItemRepositoryInterface $orderItemRepository,
         private SnappPayService              $snappPayService,
+        private \App\Services\TorobPay\TorobPayService $torobPayService,
     )
     {
     }
@@ -147,6 +148,11 @@ readonly class OrderService implements OrderServiceInterface
     {
         $order = $this->find($orderId);
 
+        if (PaymentGateway::normalize($order->payment_method) === PaymentGateway::TorobPay && $order->torobpay_payment_token) {
+            $this->torobPayService->update($orderId, $this->orderItemRepository->getByOrderId($orderId), (int) round($order->final_price * 10));
+            return;
+        }
+
         if (!$this->hasSnappPayPayment($order)) {
             return;
         }
@@ -159,6 +165,10 @@ readonly class OrderService implements OrderServiceInterface
 
     private function cancelSnappPayPayment($order): void
     {
+        if (PaymentGateway::normalize($order->payment_method) === PaymentGateway::TorobPay && $order->torobpay_payment_token) {
+            $this->torobPayService->cancel($order->id);
+            return;
+        }
         if (!$this->hasSnappPayPayment($order)) {
             return;
         }

@@ -23,6 +23,7 @@ class PaymentGatewayRouter
         private GatewayStrategyServicesInterface $gatewayStrategyServices,
         private DigiPayService                   $digiPayService,
         private SnappPayService                  $snappPayService,
+        private \App\Services\TorobPay\TorobPayService $torobPayService,
         private OrderItemRepositoryInterface     $orderItemRepository,
     )
     {
@@ -52,6 +53,7 @@ class PaymentGatewayRouter
         return match (PaymentGateway::normalize($gateway)) {
             PaymentGateway::DigiPay => $this->digiPayService->request($rial, $mobile, $order->id, $this->items($order, $orderItems)),
             PaymentGateway::SnappPay => $this->snappPayService->request($order->id, $this->items($order, $orderItems), $rial),
+            PaymentGateway::TorobPay => $this->torobPayService->request($order->id, $this->items($order, $orderItems), $rial),
             default => $this->online->request($rial, $order->id),
         };
     }

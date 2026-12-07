@@ -30,6 +30,7 @@ class ProductCategoryResource extends JsonResource
             'rating' => $this->getRatingAvg(),
             'allow_digipay' => $this->allow_digipay,
             'allow_snappay' => $this->allow_snappay,
+            'allow_torobpay' => $this->allow_torobpay,
             'colors' => ProductColorResource::collection($this->activeProductColors),
             'images' => ProductImageResource::collection($this->images),
             'groupItems' => GroupProductResource::collection($this->groupItems),

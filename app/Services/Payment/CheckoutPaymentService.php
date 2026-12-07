@@ -47,6 +47,7 @@ readonly class CheckoutPaymentService
         private OrderPaymentFinalizerInterface $orderPaymentFinalizer,
         private PaymentGatewayRouter           $gatewayRouter,
         private CouponCalculator               $couponCalculator,
+        private \App\Services\TorobPay\TorobPayService $torobPayService,
     )
     {
     }
@@ -118,6 +119,9 @@ readonly class CheckoutPaymentService
         $cart = $this->cartRepository->getCartByUserId($userId);
         $cartItems = $this->cartItemRepository->getItemsByCartId($cart->id);
         $this->checkoutService->finalCheckout($cart, $cartItems);
+        if (PaymentGateway::normalize($gateway) === PaymentGateway::TorobPay) {
+            $this->torobPayService->assertAllowed($cartItems);
+        }
 
         $hasLimitedItem = $this->cartItemService->checkLimit($cartItems);
         $user = $this->userRepository->findOrFail($userId);
@@ -126,14 +130,14 @@ readonly class CheckoutPaymentService
         $shippingPrice ??= $delivery->price;
 
         $isDigipay = PaymentGateway::normalize($gateway) === PaymentGateway::DigiPay;
-        $cartPrices = $this->cartItemService->calculatePrice($cartItems, $isDigipay, PaymentGateway::normalize($gateway) === PaymentGateway::SnappPay);
+        $cartPrices = $this->cartItemService->calculatePrice($cartItems, $isDigipay, PaymentGateway::normalize($gateway) === PaymentGateway::SnappPay, PaymentGateway::normalize($gateway) === PaymentGateway::TorobPay);
 
         $itemsPrice = $cartPrices["totalItemPrice"];
         $amount = $itemsPrice + $shippingPrice;
         $extraAmount = $cartPrices["extraPrice"] + $shippingPrice;
 
         $coupon = $this->couponCalculator->apply($code, $userId, $amount, $extraAmount);
-        if (PaymentGateway::normalize($gateway) === PaymentGateway::SnappPay) {
+        if (in_array(PaymentGateway::normalize($gateway), [PaymentGateway::SnappPay, PaymentGateway::TorobPay], true)) {
             $coupon = new AppliedCoupon($coupon->coupon, min($amount, (int) round($coupon->off)), $coupon->extraOff);
         }
 

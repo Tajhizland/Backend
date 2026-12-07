@@ -24,9 +24,11 @@ class CartItemResource extends JsonResource
                 'name' => $this?->product?->name,
                 'allow_digipay' => $this?->product?->allow_digipay,
                 'allow_snappay' => $this?->product?->allow_snappay,
+                'allow_torobpay' => $this?->product?->allow_torobpay,
                 'url' => $this?->product?->url,
                 'digipay_extra_price' => $this?->product?->digipay_extra_price,
                 'snappay_extra_price' => $this?->product?->snappay_extra_price,
+                'torobpay_extra_price' => $this?->product?->torobpay_extra_price,
                 'image' => $this?->product?->images?->first()?->url,
             ],
             'color' => [

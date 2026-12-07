@@ -29,8 +29,10 @@ readonly class CartItemService implements CartItemServiceInterface
     {
     }
 
-    public function calculatePrice($cartItems, $isDigipay = false, $isSnappay = false): array
+    public function calculatePrice($cartItems, $isDigipay = false, $isSnappay = false, $isTorobpay = false): array
     {
+        $isCredit = $isSnappay || $isTorobpay;
+        $feeField = $isTorobpay ? 'torobpay_extra_price' : 'snappay_extra_price';
         $itemsPrice = 0;
         $totalItemPrice = 0;
         $maxDeliveryDelay = 0;
@@ -43,7 +45,7 @@ readonly class CartItemService implements CartItemServiceInterface
                 $guaranty = $this->guarantyService->find($cartItem->guaranty_id);
                 if (!$guaranty->free) {
                     $guarantyPrice = $this->guarantyService->calculatePrice($price->price);
-                    if ($isSnappay) {
+                    if ($isCredit) {
                         $guarantyPrice = (int) round($guarantyPrice);
                     }
                 }
@@ -53,7 +55,7 @@ readonly class CartItemService implements CartItemServiceInterface
             $productColor = $this->productColorRepository->findOrFail($cartItem->product_color_id);
             $discountItem = $productColor->activeDiscountItem->first();
 
-            if ($discountItem && $discountItem->discount_price && $discountItem->discount_price != 0 && !$isDigipay && !$isSnappay) {
+            if ($discountItem && $discountItem->discount_price && $discountItem->discount_price != 0 && !$isDigipay && !$isCredit) {
                 $discountAmount = ($price->price - $discountItem->discount_price) * $cartItem->count;
                 $itemCartPrice = ($discountItem->discount_price + $guarantyPrice) * $cartItem->count;
                 $totalItemPrice += ($discountItem->discount_price + $guarantyPrice) * $cartItem->count;
@@ -65,10 +67,10 @@ readonly class CartItemService implements CartItemServiceInterface
 
             }
 
-            if ($isSnappay) {
+            if ($isCredit) {
                 $totalItemPrice += SnappPayPrice::fee(
                     $itemCartPrice / $cartItem->count,
-                    $productColor->product->snappay_extra_price ?? 0,
+                    $productColor->product->{$feeField} ?? 0,
                 ) * $cartItem->count;
             }
 
@@ -115,8 +117,10 @@ readonly class CartItemService implements CartItemServiceInterface
         return true;
     }
 
-    public function convertCartItemToOrderItem($cartItems, $orderId, $disableDiscount = false, $isSnappay = false): bool
+    public function convertCartItemToOrderItem($cartItems, $orderId, $disableDiscount = false, $isSnappay = false, $isTorobpay = false): bool
     {
+        $isCredit = $isSnappay || $isTorobpay;
+        $feeField = $isTorobpay ? 'torobpay_extra_price' : 'snappay_extra_price';
         foreach ($cartItems as $cartItem) {
             $productColor = $this->productColorRepository->findOrFail($cartItem->product_color_id);
             $discountItem = $productColor->activeDiscountItem->first();
@@ -127,21 +131,21 @@ readonly class CartItemService implements CartItemServiceInterface
                 $guaranty = $this->guarantyService->find($cartItem->guaranty_id);
                 if (!$guaranty->free) {
                     $guarantyPrice = $this->guarantyService->calculatePrice($price->price);
-                    if ($isSnappay) {
+                    if ($isCredit) {
                         $guarantyPrice = (int) round($guarantyPrice);
                     }
                 }
             }
-            if ($discountItem && $discountItem->discount_price && $discountItem->discount_price != 0 && !$disableDiscount && !$isSnappay) {
+            if ($discountItem && $discountItem->discount_price && $discountItem->discount_price != 0 && !$disableDiscount && !$isCredit) {
                 $finalPrice = ($discountItem->discount_price + $guarantyPrice);
                 $discount = $price->price - $discountItem->discount_price;
             } else {
                 $finalPrice = ($price->price + $guarantyPrice);
             }
-            $snappayFee = $isSnappay
-                ? SnappPayPrice::fee($finalPrice, $productColor->product->snappay_extra_price ?? 0)
+            $snappayFee = $isCredit
+                ? SnappPayPrice::fee($finalPrice, $productColor->product->{$feeField} ?? 0)
                 : 0;
-            $this->orderItemRepository->createOrderItem($orderId, $productColor->product_id, $productColor->id, $cartItem->count, $price->price, $discount, $finalPrice + $snappayFee, $cartItem->guaranty_id, $guarantyPrice, $snappayFee);
+            $this->orderItemRepository->createOrderItem($orderId, $productColor->product_id, $productColor->id, $cartItem->count, $price->price, $discount, $finalPrice + $snappayFee, $cartItem->guaranty_id, $guarantyPrice, $isTorobpay ? 0 : $snappayFee, $isTorobpay ? $snappayFee : 0);
         }
         return true;
     }

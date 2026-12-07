@@ -8,3 +8,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote')->hourly();
 
 Schedule::command('backup:run')->daily()->at('00:00');
+Schedule::command('torobpay:reconcile')->everyMinute()->withoutOverlapping();

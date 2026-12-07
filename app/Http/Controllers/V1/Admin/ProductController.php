@@ -6,6 +6,7 @@ use App\DTOs\Product\ProductGroupDigipayDto;
 use App\DTOs\Product\ProductGroupPercentDto;
 use App\DTOs\Product\ProductGroupPriceDto;
 use App\DTOs\Product\ProductGroupSnappayDto;
+use App\DTOs\Product\ProductGroupTorobpayDto;
 use App\DTOs\Product\ProductGroupStatusDto;
 use App\DTOs\Product\ProductGroupStockDto;
 use App\DTOs\Product\ProductSearchListDto;
@@ -24,12 +25,14 @@ use App\DTOs\Option\ProductOptionUpdateDto;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GroupChangeDigipayRequest;
 use App\Http\Requests\Admin\GroupChangeSnappayRequest;
+use App\Http\Requests\Admin\GroupChangeTorobpayRequest;
 use App\Http\Requests\Admin\ImageSortRequest;
 use App\Http\Requests\Admin\Option\UpdateProductOptionRequest;
 use App\Http\Requests\Admin\Product\ColorFastUpdateRequest;
 use App\Http\Requests\Admin\Product\GroupChangePriceRequest;
 use App\Http\Requests\Admin\Product\GroupChangePercentRequest;
 use App\Http\Requests\Admin\Product\GroupChangeSnappayPercentRequest;
+use App\Http\Requests\Admin\Product\GroupChangeTorobpayPercentRequest;
 use App\Http\Requests\Admin\Product\GroupChangeStatusRequest;
 use App\Http\Requests\Admin\Product\GroupChangeStockRequest;
 use App\Http\Requests\Admin\Product\ProductColorRequest;
@@ -232,6 +235,12 @@ class ProductController extends Controller
         return $this->successResponse(__("action.update", ["attr" => __("attr.product")]));
     }
 
+    public function groupChangeTorobpayPercent(GroupChangeTorobpayPercentRequest $request)
+    {
+        $this->productService->groupChangeTorobpayPercent(new ProductGroupPercentDto(...$request->validated()));
+        return $this->successResponse(__("action.update", ["attr" => __("attr.product")]));
+    }
+
     public function groupChangePercent(GroupChangePercentRequest $request)
     {
         $this->productService->groupChangeDigipayPercent(new ProductGroupPercentDto(...$request->validated()));
@@ -257,6 +266,12 @@ class ProductController extends Controller
     public function groupChangeSnappay(GroupChangeSnappayRequest $request)
     {
         $this->productService->groupChangeSnappay(new ProductGroupSnappayDto(...$request->validated()));
+        return $this->successResponse(__("action.update", ["attr" => __("attr.product")]));
+    }
+
+    public function groupChangeTorobpay(GroupChangeTorobpayRequest $request)
+    {
+        $this->productService->groupChangeTorobpay(new ProductGroupTorobpayDto(...$request->validated()));
         return $this->successResponse(__("action.update", ["attr" => __("attr.product")]));
     }
 }

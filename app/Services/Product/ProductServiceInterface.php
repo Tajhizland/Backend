@@ -6,6 +6,7 @@ use App\DTOs\Product\ProductGroupDigipayDto;
 use App\DTOs\Product\ProductGroupPercentDto;
 use App\DTOs\Product\ProductGroupPriceDto;
 use App\DTOs\Product\ProductGroupSnappayDto;
+use App\DTOs\Product\ProductGroupTorobpayDto;
 use App\DTOs\Product\ProductGroupStatusDto;
 use App\DTOs\Product\ProductGroupStockDto;
 use App\DTOs\Product\ProductSearchListDto;
@@ -67,7 +68,11 @@ interface ProductServiceInterface
     public function groupChangeStatus(ProductGroupStatusDto $dto): mixed;
     public function groupChangeDigipay(ProductGroupDigipayDto $dto): mixed;
     public function groupChangeSnappay(ProductGroupSnappayDto $dto): mixed;
+
+    public function groupChangeTorobpay(ProductGroupTorobpayDto $dto): mixed;
     public function groupChangeDigipayPercent(ProductGroupPercentDto $dto): mixed;
     public function groupChangeSnappayPercent(ProductGroupPercentDto $dto): mixed;
+
+    public function groupChangeTorobpayPercent(ProductGroupPercentDto $dto): mixed;
 
 }

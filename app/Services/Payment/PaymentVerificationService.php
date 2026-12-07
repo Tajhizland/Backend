@@ -26,6 +26,7 @@ readonly class PaymentVerificationService
         private SnappPayService                $snappPayService,
         private OrderPaymentFinalizerInterface $orderPaymentFinalizer,
         private PaymentGatewayRouter           $gatewayRouter,
+        private \App\Services\TorobPay\TorobPayService $torobPayService,
     )
     {
     }
@@ -80,6 +81,30 @@ readonly class PaymentVerificationService
     {
         // مبلغ از فرانت به تومان می‌آید و اسنپ‌پی مبلغ را به ریال می‌خواهد (× ۱۰)
         return $this->snappPayService->eligible($amount * 10);
+    }
+
+    public function verifyTorobPay($request): int
+    {
+        if ($request->input('state') !== 'OK' || !is_string($request->input('transactionId'))
+            || !ctype_digit((string) $request->input('amount'))) {
+            throw new BreakException('بازگشت پرداخت ترب‌پی معتبر نیست.');
+        }
+        [$id, $paidOrder] = DB::transaction(function () use ($request) {
+            $order = \App\Models\Order::query()->where('torobpay_transaction_id', $request->input('transactionId'))
+                ->where('payment_method', \App\Enums\PaymentGateway::TorobPay->value)->lockForUpdate()->firstOrFail();
+            if (!$order->torobpay_payment_token || (int) $request->input('amount') !== (int) $order->torobpay_amount
+                || (int) round($order->final_price * 10) !== (int) $order->torobpay_amount) {
+                throw new BreakException('مبلغ پرداخت ترب‌پی مطابقت ندارد.');
+            }
+            // Repeated callbacks must not decrement stock, create transactions or send SMS twice.
+            if (in_array((int) $order->status, [6, 7, 8, 9], true)) return [$order->id, null];
+            if (!in_array((int) $order->status, [0, 3], true)) throw new BreakException('این سفارش قابل پرداخت نیست.');
+            $this->torobPayService->confirm($order);
+            $this->orderPaymentFinalizer->applyPayment($order, 0, $order->torobpay_transaction_id);
+            return [$order->id, $order];
+        });
+        if ($paidOrder) DB::afterCommit(fn () => event(new OrderPaidEvent($paidOrder)));
+        return $id;
     }
 
     /**
