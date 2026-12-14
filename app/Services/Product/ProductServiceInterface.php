@@ -21,6 +21,8 @@ interface ProductServiceInterface
 
     public function dataTable(): mixed;
 
+    public function installmentDataTable(): mixed;
+
     public function stockDataTable(): mixed;
 
     public function hasLimitDataTable(): mixed;

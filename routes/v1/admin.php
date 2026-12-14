@@ -37,6 +37,7 @@ Route::group(["middleware" => ["auth:sanctum", \App\Http\Middleware\InvalidateSh
         Route::get("dataTable", "dataTable");
         Route::get("stock/dataTable", "stockProductDataTable");
         Route::get("has-discount-dataTable", "hasDiscountDataTable");
+        Route::get("installment-dataTable", "installmentDataTable");
         Route::get("has-limit-dataTable", "hasLimitDataTable");
         Route::post("search-list", "searchList");
 

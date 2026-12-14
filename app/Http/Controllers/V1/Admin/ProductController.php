@@ -76,6 +76,11 @@ class ProductController extends Controller
         return $this->dataResponseCollection(ProductResource::collection($this->productService->dataTable()));
     }
 
+    public function installmentDataTable()
+    {
+        return $this->dataResponseCollection(ProductResource::collection($this->productService->installmentDataTable()));
+    }
+
     public function stockProductDataTable()
     {
         return $this->dataResponseCollection(ProductResource::collection($this->productService->stockDataTable()));

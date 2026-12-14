@@ -62,7 +62,7 @@ readonly class CheckoutPaymentService
         $context = $this->buildContext($userId, $shippingMethod, $dto->code, $shippingPrice, $dto->gateway);
 
         if (!$useWallet) {
-            return $this->placeGatewayOrder($context, $shippingMethod, $shippingPrice);
+            return $this->placeGatewayOrder($context);
         }
 
         if ($context->payableAmount <= $context->user->wallet) {
@@ -90,9 +90,9 @@ readonly class CheckoutPaymentService
             address: $context->address,
             status: $this->initialStatus($context),
             paymentMethod: PaymentGateway::Wallet,
-            deliveryMethod: $context->cart->delivery_method,
+            deliveryMethod: $context->delivery->id,
             itemsPrice: $context->itemsPrice,
-            deliveryPrice: $context->delivery->price,
+            deliveryPrice: $context->shippingPrice,
             totalPrice: 0,
             useWalletPrice: 0,
             finalPrice: $context->payableAmount,
@@ -147,6 +147,7 @@ readonly class CheckoutPaymentService
             cartItems: $cartItems,
             address: $address,
             delivery: $delivery,
+            shippingPrice: $shippingPrice,
             hasLimitedItem: $hasLimitedItem,
             gateway: $gateway,
             itemsPrice: $itemsPrice,
@@ -157,14 +158,8 @@ readonly class CheckoutPaymentService
         );
     }
 
-    /**
-     * پرداخت کامل از درگاه، بدون دخالت کیف پول.
-     *
-     * نکته‌ی تاریخی: این سناریو هزینه‌ی ارسال و روش ارسالِ ارسالی از کلاینت را ملاک
-     * می‌گیرد، در حالی که دو سناریوی کیف‌پولی از cart->delivery_method و delivery->price
-     * استفاده می‌کنند.
-     */
-    private function placeGatewayOrder(CheckoutContext $context, $shippingMethod, $shippingPrice): array
+    /** ثبت سفارش با همان روش و هزینه ارسالی که در مبلغ نهایی محاسبه شده است. */
+    private function placeGatewayOrder(CheckoutContext $context): array
     {
         $order = $this->orderFactory->createFromCart(new OrderDraft(
             user: $context->user,
@@ -173,9 +168,9 @@ readonly class CheckoutPaymentService
             address: $context->address,
             status: $this->initialStatus($context),
             paymentMethod: $context->gateway,
-            deliveryMethod: $shippingMethod,
+            deliveryMethod: $context->delivery->id,
             itemsPrice: $context->itemsPrice,
-            deliveryPrice: $shippingPrice,
+            deliveryPrice: $context->shippingPrice,
             totalPrice: $context->payableAmount,
             useWalletPrice: 0,
             finalPrice: $context->payableAmount,
@@ -211,9 +206,9 @@ readonly class CheckoutPaymentService
             address: $context->address,
             status: $this->initialStatus($context),
             paymentMethod: PaymentGateway::Wallet,
-            deliveryMethod: $context->cart->delivery_method,
+            deliveryMethod: $context->delivery->id,
             itemsPrice: $context->itemsPrice,
-            deliveryPrice: $context->delivery->price,
+            deliveryPrice: $context->shippingPrice,
             totalPrice: $context->payableAmount,
             useWalletPrice: $context->payableAmount,
             finalPrice: 0,
@@ -245,9 +240,9 @@ readonly class CheckoutPaymentService
             address: $context->address,
             status: $this->initialStatus($context),
             paymentMethod: $context->cart->payment_method,
-            deliveryMethod: $context->cart->delivery_method,
+            deliveryMethod: $context->delivery->id,
             itemsPrice: $context->itemsPrice,
-            deliveryPrice: $context->delivery->price,
+            deliveryPrice: $context->shippingPrice,
             totalPrice: $context->payableAmount,
             useWalletPrice: $context->user->wallet,
             finalPrice: $remaining,

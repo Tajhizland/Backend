@@ -19,6 +19,7 @@ readonly class CheckoutContext
      * @param  mixed  $cartItems
      * @param  mixed  $address   آدرس فعال کاربر
      * @param  mixed  $delivery  روش ارسال انتخاب‌شده
+     * @param  int|float  $shippingPrice  هزینه ارسالِ محاسبه‌شده برای مبلغ کل و ذخیره سفارش
      * @param  bool  $hasLimitedItem  سبد شامل کالای محدود است و سفارش باید تایید مدیر بخورد
      * @param  int|float  $itemsPrice       مبلغ اقلام (با تخفیف محصول)
      * @param  int|float  $payableAmount    مبلغ نهایی بعد از کسر کوپن
@@ -30,6 +31,7 @@ readonly class CheckoutContext
         public readonly mixed              $cartItems,
         public readonly mixed              $address,
         public readonly mixed              $delivery,
+        public readonly int|float          $shippingPrice,
         public readonly bool               $hasLimitedItem,
         public readonly mixed              $gateway,
         public readonly int|float          $itemsPrice,

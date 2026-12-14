@@ -13,7 +13,7 @@ class PaymentRequest extends FormRequest
             "code" => ["nullable" ],
             "gateway" => ["nullable" ],
             "shippingMethod" => ["nullable"] ,
-            "shippingPrice" => ["nullable"]
+            "shippingPrice" => ["nullable", "numeric", "min:0"]
 
         ];
     }

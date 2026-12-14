@@ -9,7 +9,7 @@ class PaymentRequestDto
         public mixed $wallet = null,
         public mixed $shippingMethod = 1,
         public mixed $code = null,
-        public mixed $shippingPrice = 0,
+        public mixed $shippingPrice = null,
         public mixed $gateway = 1,
     )
     {

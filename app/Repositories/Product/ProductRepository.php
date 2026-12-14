@@ -150,12 +150,26 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
 
     public function dataTable()
     {
+        return $this->productDataTable();
+    }
+
+    public function installmentDataTable()
+    {
+        return $this->productDataTable(true);
+    }
+
+    private function productDataTable(bool $installmentsOnly = false)
+    {
         return QueryBuilder::for(Product::class)
             ->select("products.*")
-            ->where("is_stock", 0)
+            ->when(!$installmentsOnly, fn ($query) => $query->where("is_stock", 0))
+            ->when($installmentsOnly, fn ($query) => $query->where(function ($query) {
+                $query->where('allow_digipay', 1)->orWhere('allow_snappay', 1)->orWhere('allow_torobpay', 1);
+            }))
             ->withCount("images") // اضافه کردن تعداد عکس‌ها
             ->allowedFilters(...[
                 'width', 'height', 'length', 'weight', 'name', 'url', 'status', 'id', 'view', 'created_at', 'is_stock',
+                AllowedFilter::exact('allow_digipay'), AllowedFilter::exact('allow_snappay'), AllowedFilter::exact('allow_torobpay'),
                 'images_count', // فیلتر روی تعداد عکس‌ها
                 AllowedFilter::callback('category', function ($query, $value) {
                     $query->whereHas('categories', function ($query) use ($value) {
@@ -170,6 +184,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             ])
             ->allowedSorts(...[
                 'width', 'height', 'length', 'weight', 'id', 'name', 'url', 'status', 'view', 'created_at', 'is_stock',
+                'allow_digipay', 'allow_snappay', 'allow_torobpay',
                 'images_count', // سورت روی تعداد عکس‌ها
                 AllowedSort::custom("category", new SortProductByCategoryName()),
                 AllowedSort::custom("brand_name", new SortProductByBrandName()),

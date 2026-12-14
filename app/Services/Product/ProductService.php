@@ -70,6 +70,11 @@ readonly class ProductService implements ProductServiceInterface
         return $product;
     }
 
+    public function installmentDataTable(): mixed
+    {
+        return $this->productRepository->installmentDataTable();
+    }
+
     public function dataTable(): mixed
     {
         return $this->productRepository->dataTable();

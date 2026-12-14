@@ -9,6 +9,7 @@ use App\Repositories\Address\AddressRepositoryInterface;
 use App\Repositories\City\CityRepositoryInterface;
 use App\Repositories\Province\ProvinceRepositoryInterface;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
 
 readonly class AddressService implements AddressServiceInterface
 {
@@ -62,8 +63,16 @@ readonly class AddressService implements AddressServiceInterface
     {
         $address = $this->addressRepository->findOrFail($dto->id);
         Gate::authorize('view', $address);
-        $this->addressRepository->disableAllAddress($dto->user_id);
-        return $this->addressRepository->update($address, ["active" => 1]);
+        // Selecting an already active address must be idempotent. Bulk updates do not
+        // refresh this model's original attributes, so saving active=1 again was a no-op.
+        if ((int) $address->active === 1) {
+            return true;
+        }
+
+        return DB::transaction(function () use ($dto, $address) {
+            $this->addressRepository->disableAllAddress($dto->user_id);
+            return $this->addressRepository->update($address, ["active" => 1]);
+        });
     }
 
     public function updateOrCreate(AddressUpdateOrCreateDto $dto): mixed

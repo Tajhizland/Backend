@@ -54,6 +54,8 @@ interface ProductRepositoryInterface extends BaseRepositoryInterface
 
     public function dataTable();
 
+    public function installmentDataTable();
+
     public function stockDataTable();
 
     public function groupDataTable();
