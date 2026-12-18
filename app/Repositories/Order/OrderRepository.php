@@ -38,7 +38,8 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     {
         return QueryBuilder::for(Order::class)
             ->allowedFilters(...['id', 'user_id', 'price', 'delivery_price', 'final_price', 'total_price', 'use_wallet_price',
-                'status', 'payment_method', 'delivery_method', 'order_date', 'delivery_date', 'tracking_number', 'created_at',
+                AllowedFilter::exact('status'), AllowedFilter::exact('payment_method'), AllowedFilter::exact('delivery_method'),
+                'order_date', 'delivery_date', 'tracking_number', 'created_at',
                 AllowedFilter::callback('user', function ($query, $value) {
                     $query->whereHas('user', function ($query) use ($value) {
                         $query->where('name', 'like', '%' . $value . '%');
