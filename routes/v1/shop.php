@@ -28,7 +28,8 @@ Route::post('footprint', [\App\Http\Controllers\V1\Shop\FootprintController::cla
 Route::post('marketing/event', [\App\Http\Controllers\V1\Shop\MarketingEventController::class, "track"])
     ->middleware('throttle:120,1');
 Route::get('checkout/delivery', [\App\Http\Controllers\V1\Shop\CheckoutController::class, "getShippingMethods"])->middleware("auth:sanctum");
-Route::post('torob/product', [\App\Http\Controllers\V1\Shop\TorobController::class, "list"]);
+Route::post('torob/product', [\App\Http\Controllers\V1\Shop\TorobController::class, "list"])
+    ->middleware(\App\Http\Middleware\LogTorobProductRequest::class);
 Route::prefix('snappay/products')->controller(\App\Http\Controllers\V1\Shop\SnappPayProductFeedController::class)
     ->withoutMiddleware(\App\Http\Middleware\Fa2EnMiddleware::class)
     ->middleware('throttle:120,1')->group(function () {
